@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Golden Koi</title>
+<meta name="claude:search" content="An animation of two dotted koi fish, gold and silver, circling each other on dark water, with a long love sentence in English shown below. Creative coding dot art.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#1e1f26;color:#d6d9e0;font-family:ui-monospace,Consolas,monospace}
+main{max-width:600px;margin:auto}
+canvas{display:block;width:100%;aspect-ratio:1;background:#040508}
+.win{margin:14px;border:1px solid #777b88;border-radius:12px;overflow:hidden}
+.bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#2b2d36}
+.bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+button{margin-left:auto;font:inherit;font-size:12px;background:none;color:inherit;border:1px solid #777b88;border-radius:6px;padding:3px 10px}
+#code{padding:20px 22px;font:italic 19px/1.8 Georgia,serif;color:#f2d9b8;text-align:center}
+.k{color:#c792ea}.s{color:#c3e88d}.c{color:#697098}.n{color:#f78c6c}
+footer{text-align:center;color:#8a8e9a;font-size:12px;padding:0 0 16px}
+</style></head><body><main>
+<canvas id="v" width="900" height="900" aria-label="Two koi fish swimming in a circle"></canvas>
+<div class="win"><div class="bar"><i></i><i></i><i></i><button id="copy">Copy</button></div><div id="code"></div></div>
+<footer>♥</footer></main>
+<script>
+const SRC="Like two koi circling in quiet water, I keep finding my way back to you, through every ordinary morning and every long night, because your laugh is the place where my heart feels at home, your voice is the calm I look for when the world gets too loud, and if I were given a thousand lives and a thousand different roads, I would still walk each one of them hoping that somewhere along the way I would turn around and find you there, smiling at me, so that I could choose you all over again, today, tomorrow, and for as long as the water keeps moving.";
+const W=900,TAU=Math.PI*2,CX=430,CY=434,R=190,BODY=298;
+let seed=394;const rnd=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const interp=(x,xs,ys)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[ys.length-1]};
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),mul=(a,k)=>a.map(v=>v*k),clamp=v=>Math.max(0,Math.min(1,v));
+function koi(start,[main,light,dark],s){
+const P=[],add=(u,v,c,z)=>P.push({u,v,z,t:rnd(0,TAU),c:'rgb('+c.map(x=>Math.min(255,x|0))+')'});
+for(let j=0;j<21;j++)for(let i=0;i*4.8<BODY;i++){const u=i*4.8+(j%2)*2.2,l=j/10-1;
+const v=l*interp(u/BODY,[0,.04,.12,.28,.45,.65,.85,1],[8,22,36,45,39,24,10,7]);
+let c=mix(dark,main,clamp((Math.sin(u*.045+s)+Math.sin(v*.09+u*.02+s*2))*.5+.5));
+c=mix(c,light,clamp(1-Math.abs(l+.15)*1.6)*.65);
+c=mul(c,(1-.42*Math.abs(l)**3)*rnd(.55,1.25)*(1-.3*clamp((u/BODY-.65)/.35)));
+add(u+rnd(-.7,.7),v+rnd(-.7,.7),c,2.3)}
+for(const[u0,len,sp]of[[62,62,1],[182,46,.7]])for(const side of[-1,1])for(let r=0;r<9;r++)for(let k=0;k<17;k++){const ray=r/8,d=k/16,u=u0+ray*30,base=interp(u/BODY,[0,.28,.65,1],[20,43,24,7]);
+add(u+d*len*(.45+.55*ray),side*(base*.85+d*len*sp*(.85-.35*ray)),mul(main,.95-.5*d),1.7)}
+for(const[side,len,curve,wid]of[[1,200,64,36],[-1,108,34,24]])for(let j=0;j<15;j++){const l=j/7-1,n=len/4.2|0;for(let k=0;k<n;k++){const d=k/(n-1),fan=5+wid*Math.sin(Math.PI*clamp(d*.9))**.8;
+add(BODY-6+d*len-10*Math.abs(l)*d,side*curve*Math.sin(d*2.3)+l*fan*.75+2.5*Math.sin(d*34+l*3),mul(mix(main,light,.3),(.8-.55*d)*(1-.25*Math.abs(l))),1.7)}}
+for(const side of[-1,1]){for(let k=0;k<12;k++){const d=k/11;add(6-d*28,side*(12+d*16+5*d*d),mul(light,.8-.4*d),1.3)}
+for(const[u,v]of[[20,17],[22,18],[20,19]])add(u,side*v,mul(light,1.1),3)}
+return{start,P}}
+const fish=[koi(-55*TAU/360,[[226,126,42],[255,208,128],[120,56,20]],3),koi(125*TAU/360,[[188,176,156],[246,240,226],[156,108,66]],8)];
+const stars=Array.from({length:260},()=>[rnd(0,W),rnd(0,W),rnd(0,TAU)]),dashes=[];
+for(let y=90;y<820;y+=36)for(let i=0;i<5;i++)dashes.push([rnd(20,840),y+rnd(-9,9),rnd(0,TAU)]);
+const ctx=document.getElementById('v').getContext('2d');
+const layer=(n)=>{const c=document.createElement('canvas');c.width=c.height=n;return[c,c.getContext('2d')]};
+const[fc,t]=layer(W),[sm,sg]=layer(180),[xs,xg]=layer(56);
+function frame(ms){
+const ph=(ms/12000%1)*TAU;
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#040508';ctx.fillRect(0,0,W,W);
+ctx.strokeStyle='#13161d';ctx.beginPath();
+for(const[x,y,s]of dashes)for(let i=0;i<9;i++)ctx[i?'lineTo':'moveTo'](x+i*6+5*Math.sin(ph+s),y+3*Math.sin(i*.6+s+ph*2));
+ctx.stroke();
+for(const[x,y,s]of stars){ctx.globalAlpha=.25+.3*(1+Math.sin(ph*4+s));ctx.fillStyle='#6e5f46';ctx.fillRect(x+6*Math.sin(ph+s),y+6*Math.cos(ph+s),1.5,1.5)}
+t.clearRect(0,0,W,W);
+for(const f of fish)for(const p of f.P){const a=f.start+ph-p.u/R,tail=Math.max(0,Math.min(1.75,p.u/BODY));
+const rad=R+p.v+Math.sin(ph*6-p.u*.022+f.start)*15*tail*tail;
+t.globalAlpha=.9+.1*Math.sin(ph*18+p.t);t.fillStyle=p.c;t.fillRect(CX+Math.cos(a)*rad,CY+Math.sin(a)*rad,p.z,p.z)}
+ctx.globalAlpha=1;ctx.drawImage(fc,0,0);
+ctx.globalCompositeOperation='lighter';
+for(const[c,g,n,al]of[[sm,sg,180,.55],[xs,xg,56,.5]]){g.clearRect(0,0,n,n);g.drawImage(fc,0,0,n,n);ctx.globalAlpha=al;ctx.drawImage(c,0,0,W,W)}
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ctx.fillStyle='#1e2128';ctx.fillRect(34,50,832,1);ctx.fillRect(34,850,832,1);
+ctx.fillStyle='#5c626c';ctx.font='15px monospace';
+ctx.textAlign='left';ctx.fillText('CREATIVE CODING',34,38);ctx.fillText('golden_koi.py · PYTHON / DOT ART',34,875);
+ctx.textAlign='right';ctx.fillText('001 / GOLDEN KOI',866,38);
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const box=document.getElementById('code'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+box.textContent=SRC;
+const btn=document.getElementById('copy');
+btn.onclick=()=>{const fail=()=>{btn.textContent='Select & copy';const r=document.createRange();r.selectNodeContents(box);getSelection().removeAllRanges();getSelection().addRange(r)};
+try{navigator.clipboard.writeText(SRC).then(()=>btn.textContent='Copied',fail)}catch(e){fail()}};
+</script></body></html>
